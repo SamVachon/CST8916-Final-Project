@@ -1,0 +1,17 @@
+digraph Rideau {
+ graph [bgcolor="#F3F7FA", pad="0.25", nodesep="0.35", ranksep="0.45", fontname="DejaVu Sans", label="RIDEAU CANAL  |  REAL-TIME MONITORING", labelloc=t, fontsize=21, fontcolor="#12394e"];
+ node [shape=box, style="rounded,filled", fillcolor="white", color="#91B3C3", fontcolor="#15324A", fontname="DejaVu Sans", fontsize=12, margin="0.22,0.15"];
+ edge [color="#4D879A", penwidth=1.7, arrowsize=.8, fontname="DejaVu Sans", fontsize=10, fontcolor="#315c70"];
+ d [label="Dow's Lake\nSimulated IoT sensor"]; f [label="Fifth Avenue\nSimulated IoT sensor"]; n [label="NAC\nSimulated IoT sensor"];
+ {rank=same; d;f;n;}
+ hub [label="Azure IoT Hub\nThree registered device identities",fillcolor="#DCEFF8"];
+ asa [label="Azure Stream Analytics\n5-minute tumbling windows\nAggregations + safety classification",fillcolor="#DCEFF8"];
+ cosmos [label="Azure Cosmos DB\nRideauCanalDB / SensorAggregations\nPartition key: /location",fillcolor="#DDF2E9"];
+ blob [label="Azure Blob Storage\nhistorical-data\naggregations/{date}/{time}",fillcolor="#DDF2E9"];
+ dash [label="Node.js + Express dashboard\nAzure App Service (target) / local\n30-second refresh + 1-hour charts",fillcolor="#DCEFF8"];
+ d->hub [label="JSON / 10 s"]; f->hub [label="JSON / 10 s"]; n->hub [label="JSON / 10 s"];
+ hub->asa [label="Telemetry"];
+ asa->cosmos [label="Aggregated JSON"]; asa->blob [label="Line-separated JSON"];
+ {rank=same;cosmos;blob;}
+ cosmos->dash [label="Read-only queries"];
+}
